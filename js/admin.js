@@ -200,6 +200,13 @@ const roomName = (b) =>
     : (getAllRooms().find((r) => r.id === b.roomId) || {}).name || b.roomName || b.roomId) +
   (!b.roomItems && roomQty(b) > 1 ? " × " + roomQty(b) : "");
 
+function renderBookingList(bk = allBookings()) {
+  const query = f("booking-search").value.trim().toLowerCase();
+  const status = f("booking-filter").value;
+  f("bookings-body").innerHTML = bk.filter((b) => (!status || b.status === status) && `${b.id} ${guestName(b)} ${b.userEmail || ""}`.toLowerCase().includes(query)).map((b) => `<tr><td>${esc(b.id)}</td><td><strong>${esc(guestName(b))}</strong><br><small>${esc(b.userEmail || "Email not provided")}</small></td><td>${esc(roomName(b))}</td><td>${esc(b.checkin)}</td><td>${esc(b.checkout)}</td><td>${b.guests}</td><td>${statusChip(b.status)}</td><td><button class="btn-outline" data-open-booking="${esc(b.id)}">Open reservation</button></td></tr>`).join("") || '<tr><td colspan="8">No reservations found. New guest bookings will appear here.</td></tr>';
+}
+f("booking-search").oninput = () => renderBookingList();
+f("booking-filter").onchange = () => renderBookingList();
 function render() {
   const bk = allBookings(),
     today = addDays(0);
@@ -244,25 +251,9 @@ function render() {
     rb = f("restore-rooms");
   rb.hidden = !gone;
   rb.textContent = `Restore ${plural(gone, "default room")}`;
-  f("bookings-body").innerHTML = bk
-    .map(
-      (
-        b,
-      ) => `<tr><td>${b.id}</td><td>${esc(guestName(b))}</td><td>${esc(roomName(b))}</td><td>${b.checkin}</td><td>${b.checkout}</td><td>${b.guests}</td>
-    <td><select data-bk="${b.id}" aria-label="Status for booking ${b.id}"${b.status === "Cancelled" ? " disabled" : ""}>${["Pending", "Confirmed", "Cancelled"].map((s) => `<option${s === b.status ? " selected" : ""}>${s}</option>`).join("")}</select></td><td>${receiptLink(b)}${b.status !== "Cancelled" ? `<button class="btn-outline" data-admin-reschedule="${b.id}">Reschedule</button>` : "—"}</td></tr>`,
-    )
-    .join("");
-  f("guests-body").innerHTML = [
-    ...guests,
-    ...allUsers()
-      .filter((u) => u.role !== "admin" && !guests.some((g) => g.email === u.email))
-      .map((u) => ({ ...u, id: "Account", phone: profileFor(u.email).phone || "—" })),
-  ]
-    .map(
-      (g) =>
-        `<tr><td>${g.id}</td><td>${esc(g.name)}</td><td>${esc(g.email)}</td><td>${g.phone}</td></tr>`,
-    )
-    .join("");
+  renderBookingList(bk);
+  const guestRecords = [...new Map(bk.map((b) => [b.userEmail || b.guestName, b])).values()];
+  f("guests-body").innerHTML = guestRecords.map((b) => `<tr><td>${esc(b.id)}</td><td>${esc(guestName(b))}</td><td>${esc(b.userEmail || "Not provided")}</td><td>${esc(b.phone || "Not provided")}</td></tr>`).join("") || '<tr><td colspan="4">No guests yet. Guests appear after a reservation is created.</td></tr>';
   updateAdminHub();
 }
 f("rooms-body").addEventListener("click", async (e) => {

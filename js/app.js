@@ -268,7 +268,7 @@ const getRooms = () => getAllRooms().filter((r) => !hiddenRoomIds().includes(r.i
 const isAdmin = () => (getUser() || {}).role === "admin";
 const allBookings = () => {
   const over = store.get("aurest-status", {});
-  return [...seedBookings, ...store.get("aurest-bookings", [])].map((b) => ({
+  return store.get("aurest-bookings", []).map((b) => ({
     ...b,
     ...store.get("aurest-booking-updates", {})[b.id],
     status: over[b.id] || b.status,

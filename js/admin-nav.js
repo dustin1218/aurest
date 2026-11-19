@@ -5,7 +5,7 @@ const adminHub = document.getElementById("admin-hub");
 const adminPageTitle = document.querySelector(".page-title");
 let currentAdminView = null;
 
-// Keep the slim box bar directly below the sticky site header.
+// Keep the navigation rail below the sticky site header.
 function syncHubOffset() {
   const header = document.querySelector(".site-header");
   document.documentElement.style.setProperty(
@@ -23,7 +23,7 @@ function showAdminView(view, moveFocus) {
   document.title = isOverview
     ? "Admin | AUREST"
     : `${$(`[data-view="${view}"] .hub-name`, adminHub).textContent} | AUREST Admin`;
-  adminHub.classList.toggle("compact", !isOverview);
+
   $$("[data-view]", adminHub).forEach((a) =>
     a.dataset.view === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"),
   );
@@ -34,7 +34,8 @@ function showAdminView(view, moveFocus) {
 }
 
 function routeAdminView(moveFocus) {
-  const wanted = location.hash.slice(1);
+  const hash = location.hash.slice(1);
+  const wanted = hash === "verification" ? "reservations" : hash === "refunds" ? "payments" : hash;
   const known = !!document.getElementById("panel-" + wanted) && wanted !== "";
   // Other in-page links, such as "Skip to main content", must not change the open section.
   if (!known && wanted && currentAdminView) return;
@@ -51,6 +52,7 @@ function needsVerification(b, today) {
 
 function setHubBox(view, detail, urgent) {
   const box = $(`[data-view="${view}"]`, adminHub);
+  if (!box) return;
   const badge = $(".hub-badge", box);
   $(".hub-detail", box).textContent = detail;
   badge.textContent = urgent;
@@ -61,7 +63,7 @@ function setHubBox(view, detail, urgent) {
 // Called after every data change so the boxes always match the tables.
 function updateAdminHub() {
   const bookings = allBookings(),
-    ts = transactions(),
+    ts = transactions().filter((t) => bookings.some((b) => b.id === t.bookingId)),
     today = addDays(0);
   const toVerify = ts.filter((t) => t.status === "Submitted").length;
   const toRefund = ts.filter((t) => t.status === "Pending").length;
@@ -70,13 +72,15 @@ function updateAdminHub() {
   const toCheck = bookings.filter((b) => needsVerification(b, today)).length;
   const net = bookings.map(moneyFor).reduce((n, m) => n + m.paid - m.refunded, 0);
 
-  setHubBox("payments", toVerify ? `${toVerify} to verify` : "Nothing to verify", toVerify);
+  setHubBox("overview", "Arrivals and pending work", 0);
+  document.getElementById("staff-tasks").innerHTML = [["reservations", pending, "bookings to confirm"], ["payments", toVerify, "payments to review"], ["payments", toRefund, "refunds to send"]].map(([view, count, label]) => `<a class="stat" href="#${view}"><b>${count}</b><span>${label}</span></a>`).join("");
+  setHubBox("payments", `${toVerify} to review / ${toRefund} refunds`, toVerify + toRefund);
   setHubBox("reservations", `${pending} pending · ${upcoming} upcoming`, pending);
   setHubBox("verification", toCheck ? `${toCheck} to check` : "All checked", toCheck);
   setHubBox("refunds", toRefund ? `${toRefund} to send` : "No refunds waiting", toRefund);
   setHubBox("analytics", `${peso(net)} collected`, 0);
   setHubBox("rooms", `${plural(getRooms().length, "room")} listed`, 0);
-  setHubBox("guests", plural(document.getElementById("guests-body").rows.length, "guest"), 0);
+  setHubBox("guests", plural(new Set(bookings.map((b) => b.userEmail || b.guestName)).size, "guest"), 0);
 }
 
 // The add-room form stays out of the way until staff ask for it.

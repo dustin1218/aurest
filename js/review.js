@@ -61,7 +61,7 @@ if (!room || !user) {
         return;
       }
       const list = store.get("aurest-bookings", []);
-      const id = "B" + String(seedBookings.length + list.length + 1).padStart(3, "0");
+      const id = "B" + String(Math.max(10, ...list.map((b) => Number(b.id.slice(1)) || 0)) + 1).padStart(3, "0");
       list.push({
         id,
         userEmail: user.email,

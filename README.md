@@ -13,7 +13,7 @@ Open `index.html` in a browser or serve this directory with any static web serve
 - Draft cancellation policy: refundable at least 48 hours before 2 PM Asia/Manila check-in. Otherwise retain the lesser of 30% of the adjusted room total and verified money still held. Any remaining refund goes into the admin queue. Staff send money outside the app and record the refund reference afterward.
 - Rescheduling is available before arrival, subject to room availability, and carries verified payments forward at the saved nightly rate. Additional nights create a balance; excess money creates a refund request. Pending transfers/refunds must be reviewed first. Staff must review discount eligibility again.
 - Senior/PWD guests are listed by name in booking details. Inspect their original eligibility IDs on arrival. Staff record the approved discount, eligible guests and calculation notes; the app does not assume the entire room qualifies. Applicable VAT treatment and mixed-occupancy allocations require the hotel's reviewed calculation. A person should not receive stacked senior/PWD discounts.
-- Analytics show all-time verified receipts, net collections, outstanding balances and pending refunds, plus monthly net collections. Existing sample bookings contain no payment assumptions.
+- Analytics show all-time verified receipts, net collections, outstanding balances and pending refunds, plus monthly net collections. Reports use saved reservations only.
 - Profiles include a resized photo, phone, city, emergency contact and stay/accessibility preferences. ID images and ID numbers are not collected.
 
 ## Limits before production
@@ -80,3 +80,9 @@ Use `--write` instead of `--check` to apply the configured style. This is a deve
 - `images/rooms/` contains generated, optimized JPEG photography: a main view and a matching second gallery view for each room. These are concept images for this demo hotel. Prompts and source references are in `design/room-photos.json` and `design/room-gallery-photos.json`; generation used the built-in image tool.
 - Booking summaries list each room, its nightly rate, nights and subtotal. New bookings store room labels and rates so catalog edits cannot change a receipt. Older bookings without itemized rates allocate their saved total across their rooms.
 - After staff confirm a booking, **View receipt** appears in My bookings, the confirmation page and the admin booking row. Existing ID/payment prerequisites still apply. `receipt.html` shows room charges, approved discount, verified payments, refunds and balance. The owner or signed-in admin can print it or save it as PDF. Pending/cancelled bookings have no receipt. This remains a browser-storage prototype.
+
+## Staff workspace
+
+The admin sidebar keeps Today, Reservations, Payments & refunds, Rooms, Guests and Reports in a consistent position. Search Reservations by guest name, email or booking reference and choose Open reservation to review payments, original ID and discounts, change status, reschedule or view a receipt together. Confirmation identifies the guest and booking and still requires the selected payment threshold and original-ID check.
+
+Fictional seeded bookings and guest records are no longer added to the application. Saved bookings and accounts remain untouched; Guests lists people with saved reservations. Transactions associated only with removed sample bookings are excluded from staff queues and reports. Booking numbers reserve the old sample range and advance past the highest saved reference to avoid reusing an existing booking ID.

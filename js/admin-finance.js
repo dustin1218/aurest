@@ -1,7 +1,17 @@
+function confirmationRequirements(b) {
+  const missing = [];
+  if (b.identityStatus !== "Verified original ID") missing.push("verify the original ID using Review ID & discount");
+  if (b.discountGuests && !["Approved", "Not eligible"].includes(b.discountStatus)) missing.push("complete the requested discount review");
+  const m = moneyFor(b);
+  const required = Math.round(m.total * (b.paymentPlan === "full" ? 1 : 0.3) * 100) / 100;
+  if (m.net < required) missing.push(`verify ${peso(required - m.net)} more in payment`);
+  return missing;
+}
+
 // Render analytics from the ledger, then apply search and status filters to the transaction table.
 function renderFinance() {
   const bs = allBookings(),
-    ts = transactions();
+    ts = transactions().filter((t) => bs.some((b) => b.id === t.bookingId));
   const ms = bs.map(moneyFor);
   const received = ms.reduce((n, m) => n + m.paid, 0),
     refunded = ms.reduce((n, m) => n + m.refunded, 0),
@@ -30,7 +40,7 @@ function renderFinance() {
           `<div class="collection-row"><span>${esc(k)}</span><meter min="0" max="${max}" value="${Math.abs(v)}">${peso(v)}</meter><b>${peso(v)}</b></div>`,
       )
       .join("") ||
-      "<p>No verified receipts yet. Sample reservations have no assumed payments.</p>");
+      "<p>No verified payments yet.</p>");
   $("#changes-body").innerHTML =
     bs
       .filter((b) => b.status === "Cancelled" || b.rescheduledAt)
@@ -79,6 +89,7 @@ function renderFinance() {
 const refreshAdmin = () => {
   render();
   renderFinance();
+  if (typeof renderReservationDetail === "function") renderReservationDetail();
 };
 $("#transaction-search").oninput = renderFinance;
 $("#transaction-filter").onchange = renderFinance;
@@ -113,7 +124,7 @@ function showReceipt(t) {
   $("[data-close]", ov).focus();
 }
 // Staff verify external receipts or record refunds already sent; each decision saves reviewer and time.
-$("#transaction-body").onclick = $("#refund-body").onclick = async (e) => {
+async function handleStaffTransaction(e) {
   const receiptBtn = e.target.closest("[data-receipt]");
   if (receiptBtn) {
     const t = transactions().find((t) => t.id === receiptBtn.dataset.receipt);
@@ -136,7 +147,7 @@ $("#transaction-body").onclick = $("#refund-body").onclick = async (e) => {
   if (target === "Completed") {
     financeDialog(
       "Record completed refund",
-      `<p>Only save after sending ${peso(t.amount)} externally to the guest.</p><label>Refund transaction / receipt reference<input name="reference" required maxlength="100"></label>`,
+      `<p>${esc(guestName(allBookings().find((b) => b.id === t.bookingId) || {}))} / ${esc(t.bookingId)}. Only save after sending ${peso(t.amount)} externally to this guest.</p><label>Refund transaction / receipt reference<input name="reference" required maxlength="100"></label>`,
       (d) => {
         const ref = d.get("reference").trim();
         if (!ref) throw Error("Enter the refund receipt reference.");
@@ -154,7 +165,7 @@ $("#transaction-body").onclick = $("#refund-body").onclick = async (e) => {
   if (
     await confirmDialog({
       title: target === "Verified" ? "Confirm receipt of funds?" : "Reject payment submission?",
-      message: `${t.bookingId}: ${peso(t.amount)}, ${t.method || "payment"} (${txRef(t)}). ${t.receiptImage ? "Check the uploaded receipt and verify" : "Verify"} against your actual records before proceeding.`,
+      message: `${guestName(allBookings().find((b) => b.id === t.bookingId) || {})} | ${t.bookingId}: ${peso(t.amount)}, ${t.method || "payment"} (${txRef(t)}). ${t.receiptImage ? "Check the uploaded receipt and verify" : "Verify"} against your actual records before proceeding.`,
       confirmText: target === "Verified" ? "Funds received" : "Reject submission",
       danger: target === "Rejected",
     })
@@ -170,7 +181,7 @@ $("#transaction-body").onclick = $("#refund-body").onclick = async (e) => {
   }
 };
 // Record original-ID checks and a reviewed discount amount; no ID scans or automatic group discounts.
-$("#verification-body").onclick = (e) => {
+function handleStaffReview(e) {
   const id = e.target.closest("[data-review]")?.dataset.review;
   if (!id || !isAdmin()) return;
   const b = allBookings().find((b) => b.id === id);
@@ -219,7 +230,7 @@ $("#verification-body").onclick = (e) => {
     b.discountStatus || (b.discountGuests ? "Awaiting original IDs" : "None requested");
 };
 // Confirm only after the ID check and selected payment threshold; route cancellations through the shared policy.
-$("#bookings-body").addEventListener("change", async (e) => {
+document.addEventListener("change", async (e) => {
   const id = e.target.dataset.bk;
   if (!id || !isAdmin()) return;
   const b = allBookings().find((b) => b.id === id),
@@ -229,14 +240,20 @@ $("#bookings-body").addEventListener("change", async (e) => {
     refreshAdmin();
     return;
   }
-  if (
-    status === "Confirmed" &&
-    (b.identityStatus !== "Verified original ID" ||
-      moneyFor(b).net <
-        Math.round(moneyFor(b).total * (b.paymentPlan === "full" ? 1 : 0.3) * 100) / 100)
-  ) {
-    toast("Verify the original ID and the selected deposit/full payment before confirming.");
+  const missing = confirmationRequirements(b);
+  if (status === "Confirmed" && missing.length) {
+    const overrides = store.get("aurest-status", {});
+    overrides[id] = "Pending";
+    persist("aurest-status", overrides);
     refreshAdmin();
+    const message = `Booking remains Pending. Before confirming, ${missing.join("; ")}.`;
+    const notice = document.getElementById("confirmation-notice");
+    if (notice) {
+      notice.hidden = false;
+      notice.textContent = message;
+      notice.focus();
+    }
+    toast(message);
     return;
   }
   if (
@@ -250,11 +267,11 @@ $("#bookings-body").addEventListener("change", async (e) => {
   const q = cancellationQuote(b);
   if (
     !(await confirmDialog({
-      title: `Mark ${id} as ${status}?`,
+      title: `Mark ${guestName(b)} (${id}) as ${status}?`,
       message:
         status === "Cancelled"
           ? `Retain ${peso(q.fee)}; request refund ${peso(q.refund)}. Staff must process the refund.`
-          : "The guest will see this status.",
+          : `${guestName(b)} | ${b.userEmail || "Email not provided"} | ${id} | ${roomName(b)} | ${b.checkin} to ${b.checkout}. The guest will see this status.`,
       danger: status === "Cancelled",
     }))
   ) {
@@ -272,9 +289,12 @@ $("#bookings-body").addEventListener("change", async (e) => {
   toast(`${id} marked ${status}.`);
 });
 renderFinance();
-$("#bookings-body").addEventListener("click", (e) => {
+document.addEventListener("click", (e) => {
   const id = e.target.closest("[data-admin-reschedule]")?.dataset.adminReschedule;
   if (!id || !isAdmin()) return;
   const b = allBookings().find((b) => b.id === id);
   if (b && b.status !== "Cancelled") rescheduleReservation(b, refreshAdmin);
 });
+
+document.addEventListener("click", handleStaffTransaction);
+document.addEventListener("click", handleStaffReview);

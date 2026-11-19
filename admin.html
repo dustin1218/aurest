@@ -10,48 +10,16 @@
     <header id="site-header"></header>
     <main id="main">
       <div class="page-title">
-        <div class="eyebrow">Front office</div>
-        <h1>A thoughtful start to the day.</h1>
+        <div class="eyebrow">Staff workspace</div>
+        <h1>Today's front desk</h1>
         <p style="color: var(--muted); margin: 8px 0 0">
-          A simple overview for the people behind a comfortable stay.
+          Review arrivals and pending work, then open a reservation to help a guest.
         </p>
       </div>
-      <div class="wrap">
+      <div class="wrap staff-layout">
         <!-- Each box opens one panel below. js/admin-nav.js shows the panel and fills in the live counts. -->
-        <nav class="admin-hub" id="admin-hub" aria-label="Admin sections">
-          <a class="hub-home" href="#overview" data-view="overview">Overview</a>
-          <a class="hub-box" href="#payments" data-view="payments"
-            ><span class="hub-name">Payments</span><span class="hub-detail"></span
-            ><span class="hub-badge" hidden></span
-          ></a>
-          <a class="hub-box" href="#reservations" data-view="reservations"
-            ><span class="hub-name">Reservations</span><span class="hub-detail"></span
-            ><span class="hub-badge" hidden></span
-          ></a>
-          <a class="hub-box" href="#verification" data-view="verification"
-            ><span class="hub-name">Verification</span><span class="hub-detail"></span
-            ><span class="hub-badge" hidden></span
-          ></a>
-          <a class="hub-box" href="#refunds" data-view="refunds"
-            ><span class="hub-name">Refunds & changes</span><span class="hub-detail"></span
-            ><span class="hub-badge" hidden></span
-          ></a>
-          <a class="hub-box" href="#analytics" data-view="analytics"
-            ><span class="hub-name">Analytics</span><span class="hub-detail"></span
-            ><span class="hub-badge" hidden></span
-          ></a>
-          <a class="hub-box" href="#rooms" data-view="rooms"
-            ><span class="hub-name">Rooms</span><span class="hub-detail"></span
-            ><span class="hub-badge" hidden></span
-          ></a>
-          <a class="hub-box" href="#guests" data-view="guests"
-            ><span class="hub-name">Guests</span><span class="hub-detail"></span
-            ><span class="hub-badge" hidden></span
-          ></a>
-        </nav>
-
-        <div class="admin-panel" id="panel-overview" tabindex="-1" hidden>
-          <section class="card-box" aria-labelledby="today-h">
+<nav class="admin-hub" id="admin-hub" aria-label="Staff sections"><a class="hub-box" href="#overview" data-view="overview"><span class="hub-name">Today</span><span class="hub-detail"></span><span class="hub-badge" hidden></span></a><a class="hub-box" href="#reservations" data-view="reservations"><span class="hub-name">Reservations</span><span class="hub-detail"></span><span class="hub-badge" hidden></span></a><a class="hub-box" href="#payments" data-view="payments"><span class="hub-name">Payments & refunds</span><span class="hub-detail"></span><span class="hub-badge" hidden></span></a><a class="hub-box" href="#rooms" data-view="rooms"><span class="hub-name">Rooms</span><span class="hub-detail"></span><span class="hub-badge" hidden></span></a><a class="hub-box" href="#guests" data-view="guests"><span class="hub-name">Guests</span><span class="hub-detail"></span><span class="hub-badge" hidden></span></a><a class="hub-box" href="#analytics" data-view="analytics"><span class="hub-name">Reports</span><span class="hub-detail"></span><span class="hub-badge" hidden></span></a></nav><div class="staff-content">        <div class="admin-panel" id="panel-overview" tabindex="-1" hidden>
+          <div class="stats" id="staff-tasks"></div><section class="card-box" aria-labelledby="today-h">
             <h2 id="today-h">Today's arrivals</h2>
             <p class="sub">Guests due to check in today.</p>
             <div class="table-wrap">
@@ -341,7 +309,7 @@
         </section>
         </div>
 
-        <div class="admin-panel" id="panel-reservations" tabindex="-1" hidden>
+        <div class="admin-panel" id="panel-reservations" tabindex="-1" hidden><section id="reservation-detail" class="card-box" tabindex="-1" hidden></section>
         <section class="card-box" aria-labelledby="up-h">
           <h2 id="up-h">Upcoming arrivals</h2>
           <p class="sub">The next reservations that are not cancelled.</p>
@@ -360,8 +328,8 @@
           </div>
         </section>
         <section class="card-box">
-          <h2>Bookings</h2>
-          <p class="sub">Change a status with the drop-down. Guest reservations appear here too.</p>
+          <h2>Reservations</h2><div class="two"><label class="field">Find a reservation<input id="booking-search" type="search" placeholder="Guest name, email or reference"></label><label class="field">Booking status<select id="booking-filter"><option value="">All bookings</option><option>Pending</option><option>Confirmed</option><option>Cancelled</option></select></label></div>
+          <p class="sub">Open a reservation to review the guest, payment and ID before confirming.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -401,6 +369,7 @@
         </section>
         </div>
       </div>
+      </div>
     </main>
     <footer id="site-footer"></footer>
     <!-- Load shared data and helpers before the script for this page; script order matters. -->
@@ -411,5 +380,6 @@
     <script src="js/admin-nav.js"></script>
     <script src="js/admin.js?v=rooms-receipts-1"></script>
     <script src="js/admin-finance.js?v=rooms-receipts-1"></script>
+  <script src="js/admin-workspace.js"></script>
   </body>
 </html>

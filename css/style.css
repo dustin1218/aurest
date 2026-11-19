@@ -2393,3 +2393,37 @@ td select {
 .room-breakdown small { color:#625d55; margin-top:4px; }
 
 .selection-info { flex:1 1 260px; } #selection-details summary { cursor:pointer; margin-top:8px; } #selection-details .room-breakdown { max-height:240px; overflow:auto; }
+/* Staff workspace: a consistent navigation rail and one task area. */
+body[data-nav="admin"] .staff-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: start; max-width: 1500px; }
+body[data-nav="admin"] .admin-hub { display: flex; flex-direction: column; position: sticky; top: calc(var(--admin-header-h, 80px) + 16px); gap: 8px; padding: 12px; border: 1px solid var(--green); border-radius: 16px; margin: 0; }
+body[data-nav="admin"] .hub-box { min-height: 72px; padding: 14px; gap: 4px; border-radius: 10px; }
+body[data-nav="admin"] .hub-name { font: 600 16px var(--font-body, sans-serif); padding-right: 20px; }
+body[data-nav="admin"] .hub-detail { font-size: 14px; }
+body[data-nav="admin"] .hub-badge { right: 8px; top: 10px; }
+body[data-nav="admin"] .hub-box[aria-current="page"] { background: var(--green); color: white; }
+body[data-nav="admin"] .hub-box[aria-current="page"] .hub-detail { color: white; }
+.staff-content { min-width: 0; }
+.staff-content .card-box { margin-bottom: 24px; }
+.staff-content .stat { text-decoration: none; color: var(--green); }
+.staff-content .stat b { font-size: 22px; overflow-wrap: anywhere; }
+.staff-content label { display: block; }
+.staff-content input, .staff-content select { display: block; width: 100%; margin-top: 6px; }
+.reservation-heading { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+#reservation-detail { border: 2px solid var(--green); scroll-margin-top: 100px; }
+#reservation-detail .reservation-section { margin-top: 24px; padding: 24px; border: 1px solid #d1dcd6; border-left: 4px solid var(--green); border-radius: 12px; background: #f7faf8; }
+#reservation-detail .reservation-section h3 { margin-top: 0; padding-bottom: 14px; border-bottom: 1px solid #d1dcd6; }
+#reservation-detail .actions { align-items: center; }
+.confirmation-notice { padding: 16px; border: 1px solid #b42318; border-radius: 8px; background: #fff1f0; color: #8a1c13; }
+.badge, .hub-badge, .admin-hub.compact .hub-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-width: 28px; height: 28px; padding: 0; border-radius: 50%; background: #c62828; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
+.badge[hidden], .hub-badge[hidden] { display: none; }
+#reservation-detail td button { margin: 4px; }
+@media (max-width: 900px) {
+  body[data-nav="admin"] .staff-layout { grid-template-columns: 1fr; }
+  body[data-nav="admin"] .admin-hub { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  body[data-nav="admin"] .admin-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reservation-heading { flex-direction: column; }
+  .staff-content .stats { grid-template-columns: 1fr; }
+  #reservation-detail .reservation-section { padding: 16px; }
+}
