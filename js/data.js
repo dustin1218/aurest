@@ -236,12 +236,33 @@ rooms.push(
 );
 
 // Each catalog card now identifies one physical room. Existing booking IDs remain valid.
+const roomThumbnailById = {
+  R001: "standardroom.png",
+  R002: "deluxeroom.png",
+  R003: "juniorsuite.png",
+  R004: "economyroom.png",
+  R005: "twinroom.png",
+  R006: "superiorroom.png",
+  R007: "studioroom.png",
+  R008: "familyroom.png",
+  R009: "executiveroom.png",
+  R010: "quadrupleroom.png",
+  R011: "juniorsuite.png",
+  R012: "accessibleroom.png",
+  R013: "penthhousesuite.png",
+  R014: "quadrupleroom.png",
+  R015: "deluxeroom.png",
+  R016: "penthhousesuite.png",
+  R017: "presidentialsuite.png",
+  R018: "familyroom.png",
+};
+
 rooms.forEach((r, index) => {
   r.roomNumber = String(101 + index);
   r.roomType = r.name;
   r.name = "Room " + r.roomNumber + " - " + r.roomType;
   r.units = 1;
-  r.photo = "images/rooms/" + r.id.toLowerCase() + ".jpg";
+  r.photo = "images/room-thumbnails-import/images/" + roomThumbnailById[r.id];
   r.gallery = [r.photo, "images/rooms/" + r.id.toLowerCase() + "-gallery.jpg"];
   const extras = {
     R012: ["Private terrace", "Soaking tub"],
