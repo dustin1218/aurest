@@ -219,6 +219,13 @@ rooms.forEach((r, index) => {
   r.units = 1;
   r.photo = "images/room-thumbnails-import/images/" + roomThumbnailById[r.id];
   r.gallery = [r.photo, "images/rooms/" + r.id.toLowerCase() + "-gallery.jpg"];
+  if (r.id === "R001") {
+    r.gallery = [
+      r.photo,
+      "images/rooms/room-101-details-window.jpg",
+      "images/rooms/room-101-details-bathroom.png",
+    ];
+  }
 });
 // Demo accounts for testing. New guest accounts are saved in the browser by register.html.
 const users = [
