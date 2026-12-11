@@ -53,9 +53,12 @@
                 id="profile-phone"
                 name="phone"
                 type="tel"
-                autocomplete="tel"
-                maxlength="30"
+                inputmode="numeric"
+                autocomplete="tel-national"
+                maxlength="13"
+                placeholder="0912 345 6789"
               />
+              <small class="hint">Enter 11 digits starting with 09.</small>
             </div>
             <div class="field">
               <label for="profile-city">City</label
@@ -80,6 +83,6 @@
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>
     <script src="js/finance.js"></script>
-    <script src="js/profile.js?v=profile-name-validation-1"></script>
+    <script src="js/profile.js?v=profile-phone-11-2"></script>
   </body>
 </html>

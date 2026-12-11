@@ -28,6 +28,19 @@ if (profileUser) {
   profileDraft = keepFormOnRefresh($("#profile-form"));
   drawAvatar();
 }
+function formatProfilePhone(input) {
+  let digits = input.value.replace(/\D/g, "");
+  if (/^639\d{0,9}$/.test(digits)) digits = "0" + digits.slice(2);
+  digits = digits.slice(0, 11);
+  input.value = digits.length > 7
+    ? `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`
+    : digits.length > 4
+      ? `${digits.slice(0, 4)} ${digits.slice(4)}`
+      : digits;
+}
+const profilePhone = $("#profile-phone");
+formatProfilePhone(profilePhone);
+profilePhone.addEventListener("input", () => formatProfilePhone(profilePhone));
 $("#remove-avatar").onclick = () => {
   picture = "";
   drawAvatar();
@@ -68,7 +81,11 @@ $("#profile-form").onsubmit = (e) => {
     if (p.name.length < 2) throw Error("Enter your full name.");
     if (!/^[\p{L}\p{M} .'-]+$/u.test(p.name))
       throw Error("Use letters only in your name; numbers aren't allowed.");
-    if (p.phone && !/^[+\d\s()-]{7,30}$/.test(p.phone)) throw Error("Enter a valid phone number.");
+    if (p.phone) {
+      const digits = p.phone.replace(/\D/g, "");
+      if (!/^09\d{9}$/.test(digits))
+        throw Error("Enter an 11-digit Philippine number starting with 09.");
+    }
     const profiles = store.get("aurest-profiles", {});
     profiles[profileUser.email] = { ...p, picture };
     persist("aurest-profiles", profiles);
