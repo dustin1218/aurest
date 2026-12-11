@@ -264,13 +264,13 @@ document.addEventListener("change", async (e) => {
     refreshAdmin();
     return;
   }
-  const q = cancellationQuote(b);
+  const q = cancellationQuote(b, true);
   if (
     !(await confirmDialog({
       title: `Mark ${guestName(b)} (${id}) as ${status}?`,
       message:
         status === "Cancelled"
-          ? `Retain ${peso(q.fee)}; request refund ${peso(q.refund)}. Staff must process the refund.`
+          ? `Hotel cancellation: retain ${peso(q.fee)}; request full refund of ${peso(q.refund)}. Staff must process the refund.`
           : `${guestName(b)} | ${b.userEmail || "Email not provided"} | ${id} | ${roomName(b)} | ${b.checkin} to ${b.checkout}. The guest will see this status.`,
       danger: status === "Cancelled",
     }))
@@ -278,7 +278,7 @@ document.addEventListener("change", async (e) => {
     refreshAdmin();
     return;
   }
-  if (status === "Cancelled") cancelReservation(b);
+  if (status === "Cancelled") cancelReservation(b, true);
   else {
     if (status === "Confirmed") patchBooking(id, { confirmedAt: new Date().toISOString() });
     const o = store.get("aurest-status", {});

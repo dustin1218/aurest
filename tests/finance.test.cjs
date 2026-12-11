@@ -29,6 +29,7 @@ if(cancellationQuote(b).refund!==600)throw Error('Early refund');
 const late={...b,checkin:'2000-01-01'};if(cancellationQuote(late).fee!==600||cancellationQuote(late).refund!==0)throw Error('Late fee');
 addTransaction({bookingId:'test',kind:'Payment',amount:1400,status:'Verified',reference:'y'});
 if(cancellationQuote(late).refund!==1400)throw Error('Late full payment refund');
+const hotelCancellation=cancellationQuote(late,true);if(hotelCancellation.fee!==0||hotelCancellation.refund!==2000)throw Error('Hotel cancellation must fully refund verified payments');
 cancelReservation(b);if(moneyFor({...b,status:'Cancelled',cancellationFee:0}).pending!==2000)throw Error('Refund queue');
 if(cancellationQuote(b).refund!==0)throw Error('Duplicate refund');
 ts=transactions();ts.filter(t=>t.kind==='Refund').forEach(t=>t.status='Completed');persist('aurest-transactions',ts);

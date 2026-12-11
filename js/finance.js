@@ -55,16 +55,17 @@ function addTransaction(t) {
   persist("aurest-transactions", ts);
 }
 // Draft policy: measure the 48-hour window from 2 PM Philippine time; subtract queued refunds to avoid duplicates.
-function cancellationQuote(b) {
+function cancellationQuote(b, hotelCancelled = false) {
   const m = moneyFor(b);
+  if (hotelCancelled) return { fee: 0, refund: Math.max(0, m.net - m.pending) };
   const early = new Date(b.checkin + "T14:00:00+08:00") - Date.now() >= 48 * 3600000;
   const fee = early ? 0 : Math.min(m.net, Math.round(m.total * 0.3 * 100) / 100);
   return { fee, refund: Math.max(0, m.net - fee - m.pending) };
 }
 // Cancel the stay and queue any refund; this never sends money through a payment provider.
-function cancelReservation(b) {
-  const q = cancellationQuote(b);
-  patchBooking(b.id, { cancellationFee: q.fee, cancelledAt: new Date().toISOString() });
+function cancelReservation(b, hotelCancelled = false) {
+  const q = cancellationQuote(b, hotelCancelled);
+  patchBooking(b.id, { cancellationFee: q.fee, cancelledAt: new Date().toISOString(), cancelledByHotel: hotelCancelled });
   const statuses = store.get("aurest-status", {});
   statuses[b.id] = "Cancelled";
   persist("aurest-status", statuses);

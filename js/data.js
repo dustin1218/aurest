@@ -42,9 +42,9 @@ const rooms = [
     id: "R003",
     name: "Premier Suite",
     price: 5600,
-    guests: 4,
+    guests: 2,
     units: 2,
-    bed: "2 queen beds",
+    bed: "1 king bed",
     size: 52,
     photo: "images/room-premier.jpg",
     gallery: ["images/room-premier.jpg", "images/room-classic.jpg", "images/room-deluxe.jpg"],
@@ -56,10 +56,10 @@ const rooms = [
     id: "R004",
     name: "Cozy Single",
     price: 1900,
-    guests: 1,
+    guests: 2,
     units: 4,
-    bed: "1 single bed",
-    size: 18,
+    bed: "1 queen bed",
+    size: 22,
     photo: "images/room-classic.jpg",
     gallery: ["images/room-classic.jpg", "images/room-deluxe.jpg", "images/room-premier.jpg"],
     desc: "A quiet, compact room that is just right for a solo traveler.",
@@ -84,8 +84,8 @@ const rooms = [
     price: 3200,
     guests: 2,
     units: 3,
-    bed: "1 queen bed",
-    size: 30,
+    bed: "1 king bed",
+    size: 36,
     photo: "images/room-premier.jpg",
     gallery: ["images/room-premier.jpg", "images/room-classic.jpg", "images/room-deluxe.jpg"],
     desc: "A bright room with a little more space to settle in.",
@@ -95,9 +95,9 @@ const rooms = [
     id: "R007",
     name: "Garden View Room",
     price: 4200,
-    guests: 3,
+    guests: 2,
     units: 3,
-    bed: "1 queen bed, 1 single bed",
+    bed: "1 queen bed",
     size: 34,
     photo: "images/room-classic.jpg",
     gallery: ["images/room-classic.jpg", "images/room-premier.jpg", "images/room-deluxe.jpg"],
@@ -134,106 +134,16 @@ const rooms = [
     id: "R010",
     name: "Family Suite",
     price: 7200,
-    guests: 5,
+    guests: 4,
     units: 2,
-    bed: "1 king bed, 2 single beds",
-    size: 60,
+    bed: "2 queen beds",
+    size: 50,
     photo: "images/room-classic.jpg",
     gallery: ["images/room-classic.jpg", "images/room-premier.jpg", "images/room-deluxe.jpg"],
     desc: "A spacious suite for families and special celebrations.",
     amenities: ["Wi-Fi", "Air conditioning", "Private bathroom", "Sitting area", "Mini fridge"],
   },
 ];
-
-// Additional premium rooms; generated photos are assigned by room ID below.
-rooms.push(
-  ...[
-    [
-      "R011",
-      "Junior Suite",
-      8200,
-      2,
-      65,
-      "1 king bed",
-      "A generous lounge and a quiet bedroom for longer escapes.",
-    ],
-    [
-      "R012",
-      "Honeymoon Suite",
-      9800,
-      2,
-      72,
-      "1 king bed",
-      "A romantic retreat with a private terrace and soaking tub.",
-    ],
-    [
-      "R013",
-      "Panorama Suite",
-      11500,
-      3,
-      85,
-      "1 king bed, 1 sofa bed",
-      "Wide views, a private balcony and room to unwind.",
-    ],
-    [
-      "R014",
-      "Two-bedroom Residence",
-      14500,
-      6,
-      110,
-      "2 king beds, 2 single beds",
-      "Two bedrooms and a dining area for families travelling together.",
-    ],
-    [
-      "R015",
-      "Pool Villa",
-      18000,
-      4,
-      130,
-      "2 king beds",
-      "A secluded villa with a private plunge pool and outdoor lounge.",
-    ],
-    [
-      "R016",
-      "Penthouse Suite",
-      24000,
-      4,
-      165,
-      "2 king beds",
-      "Top-floor comfort with a spacious terrace and private dining area.",
-    ],
-    [
-      "R017",
-      "Presidential Suite",
-      35000,
-      6,
-      220,
-      "3 king beds",
-      "Three bedrooms, an expansive lounge and space for special occasions.",
-    ],
-    [
-      "R018",
-      "Royal Residence",
-      48000,
-      8,
-      300,
-      "4 king beds",
-      "A four-bedroom residence for an exceptional group getaway.",
-    ],
-  ].map(([id, name, price, guests, size, bed, desc]) => ({
-    id,
-    name,
-    price,
-    guests,
-    size,
-    bed,
-    desc,
-    units: 2,
-    photo: "images/room-premier.jpg",
-    gallery: ["images/room-premier.jpg", "images/room-deluxe.jpg"],
-    amenities: ["Wi-Fi", "Air conditioning", "Private bathroom", "Sitting area"],
-  })),
-);
 
 // Each catalog card now identifies one physical room. Existing booking IDs remain valid.
 const roomThumbnailById = {
@@ -247,33 +157,68 @@ const roomThumbnailById = {
   R008: "familyroom.png",
   R009: "executiveroom.png",
   R010: "quadrupleroom.png",
-  R011: "juniorsuite.png",
+  R011: "tripleroom.png",
   R012: "accessibleroom.png",
   R013: "penthhousesuite.png",
-  R014: "quadrupleroom.png",
-  R015: "deluxeroom.png",
-  R016: "penthhousesuite.png",
-  R017: "presidentialsuite.png",
-  R018: "familyroom.png",
+  R014: "presidentialsuite.png",
 };
+const roomCatalogById = {
+  R001: ["Standard Room", 2400, "A bright, neatly furnished room with a comfortable queen bed and a calm neutral look for an easy, restful stay."],
+  R002: ["Deluxe Room", 3900, "Settle into a king bed in a warmly finished room with a separate sitting area and soft accent lighting."],
+  R003: ["Junior Suite", 8200, "Enjoy a spacious suite with a private sleeping area, generous lounge seating, and sweeping city views."],
+  R004: ["Economy Room", 1900, "A simple, compact room with a comfortable bed and a bright, uncluttered layout for budget-friendly stays."],
+  R005: ["Twin Room", 2800, "Two separate single beds make this clean, comfortable room a practical choice for friends or colleagues."],
+  R006: ["Superior Room", 4200, "A refined room with a plush bed, warm gold details, and an elegant finish for a more comfortable stay."],
+  R007: ["Studio Room", 3200, "A self-contained studio with a sleeping area, lounge seating, and a handy kitchenette in one open space."],
+  R008: ["Family Room", 5600, "A roomy layout with two beds and space for the family to settle in together."],
+  R009: ["Executive Room", 6500, "A polished room with a king bed, work area, and lounge seating suited to business or longer stays."],
+  R010: ["Quadruple Room", 4800, "A spacious, light-filled room arranged to sleep four guests comfortably, with room to relax between outings."],
+  R011: ["Triple Room", 5200, "A comfortable room with sleeping space for three and a warm, practical layout for small groups."],
+  R012: ["Accessible Room", 3400, "An accessible room with clear floor space and an adjoining bathroom designed for easier movement."],
+  R013: ["Penthouse Suite", 24000, "A high-floor suite with a separate lounge, premium furnishings, and dramatic city views."],
+  R014: ["Presidential Suite", 35000, "An expansive luxury suite with an elegant bedroom, grand lounge, and high-end finishes throughout."],
+};
+// Keep removed default IDs reserved so future admin-added rooms never reuse booking IDs.
+const retiredDefaultRoomIds = ["R015", "R016", "R017", "R018"];
+
+rooms.push(
+  {
+    id: "R011", name: "Triple Room", price: 5200, guests: 3, units: 1,
+    bed: "1 queen bed, 1 single bed", size: 35,
+    desc: "A comfortable room with sleeping space for three and a warm, practical layout for small groups.",
+    amenities: ["Wi-Fi", "Air conditioning", "Private bathroom"],
+  },
+  {
+    id: "R012", name: "Accessible Room", price: 3400, guests: 2, units: 1,
+    bed: "1 queen bed", size: 36,
+    desc: "An accessible room with clear floor space and an adjoining bathroom designed for easier movement.",
+    amenities: ["Wi-Fi", "Air conditioning", "Accessible bathroom"],
+  },
+  {
+    id: "R013", name: "Penthouse Suite", price: 24000, guests: 3, units: 1,
+    bed: "1 king bed", size: 85,
+    desc: "A high-floor suite with a separate lounge, premium furnishings, and dramatic city views.",
+    amenities: ["Wi-Fi", "Air conditioning", "Private bathroom", "Sitting area", "Balcony", "City view"],
+  },
+  {
+    id: "R014", name: "Presidential Suite", price: 35000, guests: 4, units: 1,
+    bed: "1 king bed", size: 120,
+    desc: "An expansive luxury suite with an elegant bedroom, grand lounge, and high-end finishes throughout.",
+    amenities: ["Wi-Fi", "Air conditioning", "Private bathroom", "Sitting area", "Dining area"],
+  },
+);
 
 rooms.forEach((r, index) => {
+  const [catalogName, catalogPrice, catalogDescription] = roomCatalogById[r.id];
+  r.name = catalogName;
+  r.price = catalogPrice;
+  r.desc = catalogDescription;
   r.roomNumber = String(101 + index);
   r.roomType = r.name;
   r.name = "Room " + r.roomNumber + " - " + r.roomType;
   r.units = 1;
   r.photo = "images/room-thumbnails-import/images/" + roomThumbnailById[r.id];
   r.gallery = [r.photo, "images/rooms/" + r.id.toLowerCase() + "-gallery.jpg"];
-  const extras = {
-    R012: ["Private terrace", "Soaking tub"],
-    R013: ["Balcony", "City view"],
-    R014: ["Dining area"],
-    R015: ["Private pool"],
-    R016: ["Private terrace", "Dining area"],
-    R017: ["Dining area"],
-    R018: ["Dining area"],
-  };
-  r.amenities.push(...(extras[r.id] || []));
 });
 // Demo accounts for testing. New guest accounts are saved in the browser by register.html.
 const users = [

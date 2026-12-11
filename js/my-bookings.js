@@ -3,6 +3,7 @@ if (!getUser()) location.replace("login.html?next=my-bookings.html");
 // Hide the payment form when paid in full, and distinguish unverified submissions from received money.
 function paymentAction(b) {
   const m = moneyFor(b);
+  const rejected = transactions().filter((t) => t.bookingId === b.id && t.kind === "Payment" && t.status === "Rejected").sort((a, z) => (z.reviewedAt || z.created || "").localeCompare(a.reviewedAt || a.created || ""))[0];
   if (m.balance <= 0)
     return '<span class="payment-note paid" role="status">Fully paid — you have no remaining balance.</span>';
   const pending = transactions()
@@ -10,7 +11,7 @@ function paymentAction(b) {
     .reduce((sum, t) => sum + t.amount, 0);
   if (pending >= m.balance)
     return '<span class="payment-note" role="status">Payment submitted — awaiting staff verification.</span>';
-  return `<button class="btn-outline" data-pay="${b.id}">Submit payment</button>`;
+  return `${rejected ? `<p class="payment-note rejected" role="alert">Your recent payment of ${peso(rejected.amount)} was rejected. Please review the payment details and submit a new payment.</p>` : ""}<button class="btn-outline" data-pay="${b.id}">Submit payment</button>`;
 }
 function draw() {
   const list = myBookings().sort((a, b) => b.id.localeCompare(a.id));
@@ -82,16 +83,14 @@ $("#cart-list").onclick = async (e) => {
       draw();
       return;
     }
-    const due = Math.min(
-      remaining,
-      Math.max(0, (b.paymentPlan === "full" ? m.total : m.total * 0.3) - m.net - pending) ||
-        remaining,
-    );
+    const depositDue = Math.max(0, Math.round(m.total * 0.3 * 100) / 100 - m.net - pending);
+    const due = b.paymentPlan === "full" ? remaining : depositDue > 0 ? Math.min(remaining, depositDue) : remaining;
+    const installment = b.paymentPlan === "full" ? "Full payment" : depositDue > 0 ? "1/2 payment · 30% reservation deposit" : "2/2 payment · remaining balance";
     // Proof of a transfer is a typed reference, a receipt photo, or both. Cash is paid at the desk,
     // so it needs neither and those fields are hidden.
     const form = financeDialog(
       "Submit payment",
-      `<p>Amount remaining to submit: ${peso(remaining)}. Send it to: ${esc(hotelInfo.payTo)}. Staff will verify the payment; this form does not charge you.</p><label>Amount (₱)<input name="amount" type="number" min="0.01" max="${remaining}" step="0.01" value="${due.toFixed(2)}" required></label><label>Method<select name="method"><option>Bank transfer</option><option>GCash</option><option>Cash at front desk</option></select></label><div data-proof><label>Transfer / receipt reference<input name="reference" maxlength="100"></label><label>Or upload a receipt image<input name="receipt" type="file" accept="image/png,image/jpeg,image/webp"></label><small class="hint">Enter the reference, upload a photo or screenshot of the receipt, or both. JPG, PNG or WebP.</small></div>`,
+      `<p><strong>${installment}</strong><br>Fixed amount due: ${peso(due)}. Amount remaining after this payment: ${peso(Math.max(0, remaining - due))}. Send it to: ${esc(hotelInfo.payTo)}. Staff will verify the payment; this form does not charge you.</p><label>Amount (₱)<input name="amount" type="number" value="${due.toFixed(2)}" readonly required></label><label>Method<select name="method"><option>Bank transfer</option><option>GCash</option><option>Cash at front desk</option></select></label><div data-proof><label>Transfer / receipt reference<input name="reference" maxlength="100"></label><label>Or upload a receipt image<input name="receipt" type="file" accept="image/png,image/jpeg,image/webp"></label><small class="hint">Enter the reference, upload a photo or screenshot of the receipt, or both. JPG, PNG or WebP.</small></div>`,
       async (d) => {
         const amount = Number(d.get("amount")),
           method = d.get("method"),
@@ -99,7 +98,7 @@ $("#cart-list").onclick = async (e) => {
           reference = cash ? "" : (d.get("reference") || "").trim(),
           file = cash ? null : d.get("receipt");
         const hasFile = file && file.size > 0;
-        if (!(amount > 0 && amount <= remaining)) throw Error("Enter a valid amount.");
+        if (!(amount > 0 && amount === due)) throw Error("The payment amount is fixed for this installment.");
         if (!cash && !reference && !hasFile)
           throw Error("Enter the transfer reference or upload a receipt image.");
         if (

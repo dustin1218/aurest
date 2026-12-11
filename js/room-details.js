@@ -10,6 +10,8 @@ if (!room) {
     qty = Math.max(1, +s.rooms || 1),
     left = roomsFree(room.id, s.checkin, s.checkout),
     free = left >= 1;
+  const activeBookings = allBookings().filter((b) => b.status !== "Cancelled" && b.checkin < s.checkout && b.checkout > s.checkin && bookingItems(b).some((i) => i.roomId === room.id));
+  const occupiedStatus = activeBookings.some((b) => b.status === "Confirmed") ? "Reserved: this room is currently in use." : activeBookings.length ? "This room is being held for a reservation." : "This room is unavailable for the selected dates.";
   const bookLabel = free
     ? qty > 1
       ? "Choose rooms separately"
@@ -38,8 +40,8 @@ if (!room) {
         <div class="meta">${room.guests} guests · ${esc(room.bed)} · ${room.size} m²</div>
         <p class="lead">${esc(room.desc)}</p>
         <span class="price">${peso(room.price)} <small>/ night</small></span>
-        <div class="stay-line">Your stay: <b>${fmtDate(s.checkin)} – ${fmtDate(s.checkout)}</b> (${plural(n, "night")}) · This room total <b>${peso(room.price * n)}</b><br>${plural(left, "room")} available for these dates · <a href="index.html#home">Change dates or rooms</a></div>
-        <button class="btn-outline block" id="add-selection" type="button"${qty > 1 ? "" : " hidden"}${left ? "" : " disabled"}>Select this room</button>
+        <div class="stay-line">Your stay: <b>${fmtDate(s.checkin)} – ${fmtDate(s.checkout)}</b> (${plural(n, "night")}) · This room total <b>${peso(room.price * n)}</b><br>${free ? `${plural(left, "room")} available for these dates` : esc(occupiedStatus)} · <a href="index.html#home">Change dates or rooms</a></div>
+        <button class="btn-outline block" id="add-selection" type="button"${qty > 1 ? "" : " hidden"}${free ? "" : " disabled"}>Select this room</button>
         <p${qty > 1 ? "" : " hidden"}>Select this room, then return to the room list to add other rooms and book them together.</p>
         <button class="btn block" id="reserve" type="button"${qty > 1 ? " hidden" : ""}${free ? "" : " disabled"}>${bookLabel}</button>
       </aside>

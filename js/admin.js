@@ -4,7 +4,8 @@ if (!isAdmin()) location.replace("login.html?next=admin.html");
 // Photos are shrunk by readImage() in app.js. There is no set number of extra photos;
 // browser storage (about 5 MB) is the only limit, and saving reports when it is full.
 const ROOM_PHOTOS_KEY = FORM_DRAFT_PREFIX + "room-photos";
-let thumb = null,
+let editingRoomId = null,
+  thumb = null,
   extra = [];
 const f = (id) => document.getElementById(id);
 // "1 king bed, 2 single beds" → ["1 king bed", "2 single beds"], the same way as amenities.
@@ -96,6 +97,10 @@ if (roomDraft.restored || thumb || extra.length) {
 function clearForm() {
   roomDraft.clear();
   f("room-form").reset();
+  editingRoomId = null;
+  f("add-h").textContent = "Add a room";
+  f("room-form").querySelector('[type="submit"]').textContent = "Save room";
+  f("thumb-file").required = true;
   thumb = null;
   extra = [];
   drawPreviews();
@@ -124,7 +129,8 @@ f("room-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   f("add-error").textContent = "";
   const ok = Object.keys(rules).map(run).every(Boolean);
-  const okThumb = setError(f("thumb-file"), thumb ? "" : "Please add a thumbnail image.");
+  const existing = editingRoomId ? getAllRooms().find((r) => r.id === editingRoomId) : null;
+  const okThumb = setError(f("thumb-file"), thumb || existing?.photo ? "" : "Please add a thumbnail image.");
   if (!ok || !okThumb) {
     f("add-error").textContent = "Please fix the highlighted fields.";
     const bad = $(".invalid");
@@ -133,14 +139,23 @@ f("room-form").addEventListener("submit", async (e) => {
   }
 
   const ok2 = await confirmDialog({
-    title: "Add this room?",
+    title: editingRoomId ? "Save room changes?" : "Add this room?",
     message: `"${f("r-name").value.trim()}" at ${peso(+f("r-price").value)} per night will appear on the home page right away.`,
-    confirmText: "Yes, add room",
+    confirmText: editingRoomId ? "Save changes" : "Yes, add room",
     cancelText: "Review again",
   });
   if (!ok2) return;
   const mine = store.get("aurest-rooms", []);
-  const nextNum = Math.max(3, ...getAllRooms().map((r) => parseInt(r.id.slice(1), 10) || 0)) + 1; // counts deleted defaults too, so ids never repeat
+  if (editingRoomId) {
+    const original = getAllRooms().find((r) => r.id === editingRoomId);
+    const editedName = f("r-name").value.trim();
+    const updated = { ...original, name: original.roomNumber ? `Room ${original.roomNumber} - ${editedName}` : editedName, ...(original.roomNumber && { roomType: editedName }), price: +f("r-price").value, guests: +f("r-guests").value, bed: commaList(f("r-bed").value).join(", "), size: +f("r-size").value, desc: f("r-desc").value.trim(), amenities: commaList(f("r-amen").value), photo: thumb || original.photo, gallery: [thumb || original.photo, ...(extra.length ? extra : original.gallery.slice(1))] };
+    if (original.added) store.set("aurest-rooms", mine.map((r) => r.id === editingRoomId ? updated : r));
+    else store.set("aurest-room-edits", { ...roomEdits(), [editingRoomId]: updated });
+    const label = updated.name;
+    clearForm(); setAddRoomOpen(false); render(); toast(`${label} was updated.`); return;
+  }
+  const nextNum = Math.max(3, ...getAllRooms().map((r) => parseInt(r.id.slice(1), 10) || 0), ...retiredDefaultRoomIds.map((id) => parseInt(id.slice(1), 10))) + 1;
   const room = {
     id: "R" + String(nextNum).padStart(3, "0"),
     name: f("r-name").value.trim(),
@@ -244,7 +259,7 @@ function render() {
         r,
       ) => `<tr><td>${r.id}</td><td><img class="mini-thumb" src="${r.photo}" alt="">${esc(r.name)}</td><td>${r.guests}</td><td>${roomUnits(r)}</td><td>${peso(r.price)}</td>
     <td><span class="tag">${r.added ? "Added by admin" : "Default"}</span></td>
-    <td><button class="btn-danger" type="button" data-del="${r.id}">Delete</button></td></tr>`,
+    <td><button class="btn-outline" type="button" data-edit="${r.id}">Edit</button> <button class="btn-danger" type="button" data-del="${r.id}">Delete</button></td></tr>`,
     )
     .join("");
   const gone = hiddenRoomIds().length,
@@ -257,6 +272,27 @@ function render() {
   updateAdminHub();
 }
 f("rooms-body").addEventListener("click", async (e) => {
+  const editId = e.target.dataset.edit;
+  if (editId) {
+    const r = getAllRooms().find((x) => x.id === editId);
+    if (!r) return;
+    editingRoomId = editId;
+    f("r-name").value = r.roomType || r.name;
+    f("r-price").value = r.price;
+    f("r-guests").value = r.guests;
+    f("r-bed").value = r.bed;
+    f("r-size").value = r.size;
+    f("r-desc").value = r.desc;
+    f("r-amen").value = (r.amenities || []).join(", ");
+    thumb = r.photo;
+    extra = (r.gallery || []).slice(1);
+    f("add-h").textContent = `Edit ${r.name}`;
+    f("room-form").querySelector('[type="submit"]').textContent = "Save changes";
+    f("thumb-file").required = false;
+    drawPreviews();
+    setAddRoomOpen(true);
+    return;
+  }
   const id = e.target.dataset.del;
   if (!id) return;
   const r = getRooms().find((x) => x.id === id);
@@ -275,7 +311,10 @@ f("rooms-body").addEventListener("click", async (e) => {
       "aurest-rooms",
       store.get("aurest-rooms", []).filter((x) => x.id !== id),
     );
-  else store.set("aurest-hidden-rooms", [...hiddenRoomIds(), id]); // default rooms are hidden, not erased
+  else {
+    store.set("aurest-hidden-rooms", [...hiddenRoomIds(), id]); // default rooms are hidden, not erased
+    const edits = roomEdits(); delete edits[id]; store.set("aurest-room-edits", edits);
+  }
   render();
   toast("Room deleted.");
 });

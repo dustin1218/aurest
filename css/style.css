@@ -2412,6 +2412,8 @@ body[data-nav="admin"] .hub-box[aria-current="page"] .hub-detail { color: white;
 #reservation-detail { border: 2px solid var(--green); scroll-margin-top: 100px; }
 #reservation-detail .reservation-section { margin-top: 24px; padding: 24px; border: 1px solid #d1dcd6; border-left: 4px solid var(--green); border-radius: 12px; background: #f7faf8; }
 #reservation-detail .reservation-section h3 { margin-top: 0; padding-bottom: 14px; border-bottom: 1px solid #d1dcd6; }
+#reservation-detail .reservation-section h3 { border-bottom: 2px solid #174d3c; }
+.payment-note.rejected { color: #8b241b; background: #fff2ef; border-left: 4px solid #b73528; padding: 12px 14px; border-radius: 6px; }
 #reservation-detail .actions { align-items: center; }
 .confirmation-notice { padding: 16px; border: 1px solid #b42318; border-radius: 8px; background: #fff1f0; color: #8a1c13; }
 .badge, .hub-badge, .admin-hub.compact .hub-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-width: 28px; height: 28px; padding: 0; border-radius: 50%; background: #c62828; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }

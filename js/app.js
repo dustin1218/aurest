@@ -202,13 +202,15 @@ function toast(msg) {
 }
 // `note` is optional extra text for the meta line, such as how many rooms are left.
 function roomCard(r, note = "") {
+  const stay = getSearch();
+  const free = roomsFree(r.id, stay.checkin, stay.checkout) > 0;
   return `<article class="card">
     <img src="${r.photo}" alt="${esc(r.name)}: ${esc(r.bed)}" loading="lazy">
     <div class="card-body">
       <h3>${esc(r.name)}</h3><p>${esc(r.desc)}</p>
       <div class="meta">${r.guests} guests · ${esc(r.bed)} · ${r.size} m²${note ? " · " + esc(note) : ""}</div>
       <div class="card-foot"><span class="price">${peso(r.price)} <small>/ night</small></span>
-      <a class="btn" href="room-details.html?id=${r.id}" aria-label="View ${esc(r.name)}">View room</a></div>
+      ${free ? `<a class="btn" href="room-details.html?id=${r.id}" aria-label="View ${esc(r.name)}">View room</a>` : '<button class="btn" type="button" disabled aria-label="Room currently reserved">Currently reserved</button>'}</div>
     </div></article>`;
 }
 
@@ -258,8 +260,9 @@ function confirmDialog({
 
 // ----- Rooms, bookings, roles (saved in the browser until the backend takes over) -----
 const hiddenRoomIds = () => store.get("aurest-hidden-rooms", []); // default rooms the admin has deleted
+const roomEdits = () => store.get("aurest-room-edits", {});
 const getAllRooms = () => [
-  ...rooms,
+  ...rooms.map((r) => ({ ...r, ...(roomEdits()[r.id] || {}) })),
   ...store
     .get("aurest-rooms", [])
     .map((r) => ({ ...r, units: 1, name: r.roomNumber ? r.name : r.name + " (" + r.id + ")" })),
