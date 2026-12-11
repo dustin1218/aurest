@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>My profile | AUREST</title>
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css?v=profile-photo-control-2" />
   </head>
   <body data-nav="profile">
     <header id="site-header"></header>
@@ -33,7 +33,7 @@
             <label for="avatar-file">Profile photo</label
             ><input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" /><small
               >JPG, PNG or WebP, up to 5 MB. Use a portrait, not an ID document.</small
-            ><button type="button" class="btn-soft" id="remove-avatar">Remove photo</button>
+            ><button type="button" class="btn-soft profile-remove-photo" id="remove-avatar">Remove photo</button>
           </div>
           <div class="two">
             <div class="field">
@@ -61,15 +61,6 @@
               <label for="profile-city">City</label
               ><input id="profile-city" name="city" autocomplete="address-level2" maxlength="100" />
             </div>
-            <div class="field">
-              <label for="profile-emergency">Emergency contact (optional)</label
-              ><input
-                id="profile-emergency"
-                name="emergency"
-                maxlength="150"
-                placeholder="Phone number"
-              />
-            </div>
           </div>
           <div class="field">
             <label for="profile-preferences">Stay preferences / accessibility needs</label
@@ -89,6 +80,6 @@
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>
     <script src="js/finance.js"></script>
-    <script src="js/profile.js"></script>
+    <script src="js/profile.js?v=profile-name-validation-1"></script>
   </body>
 </html>

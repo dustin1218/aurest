@@ -22,7 +22,7 @@ if (profileUser) {
   const p = profileFor(profileUser.email);
   $("#profile-name").textContent = p.name || profileUser.name;
   $("#profile-email").textContent = profileUser.email;
-  ["name", "phone", "city", "emergency", "preferences"].forEach(
+  ["name", "phone", "city", "preferences"].forEach(
     (k) => ($(`[name="${k}"]`).value = p[k] || (k === "name" ? profileUser.name : "")),
   );
   profileDraft = keepFormOnRefresh($("#profile-form"));
@@ -66,6 +66,8 @@ $("#profile-form").onsubmit = (e) => {
     const p = Object.fromEntries(new FormData(e.target));
     Object.keys(p).forEach((k) => (p[k] = p[k].trim()));
     if (p.name.length < 2) throw Error("Enter your full name.");
+    if (!/^[\p{L}\p{M} .'-]+$/u.test(p.name))
+      throw Error("Use letters only in your name; numbers aren't allowed.");
     if (p.phone && !/^[+\d\s()-]{7,30}$/.test(p.phone)) throw Error("Enter a valid phone number.");
     const profiles = store.get("aurest-profiles", {});
     profiles[profileUser.email] = { ...p, picture };

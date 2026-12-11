@@ -2248,6 +2248,13 @@ td select {
 .profile-avatar[hidden] {
   display: none;
 }
+.profile-remove-photo {
+  display: block;
+  min-height: 34px;
+  margin-top: 10px;
+  padding: 0 12px;
+  font-size: 13px;
+}
 .profile-layout aside p {
   overflow-wrap: anywhere;
   line-height: 1.6;
