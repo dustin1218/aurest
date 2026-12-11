@@ -1322,16 +1322,20 @@ td select {
 }
 .preview button {
   position: absolute;
-  top: -8px;
-  right: -8px;
+  top: 6px;
+  right: 6px;
   width: 28px;
   height: 28px;
+  display: grid;
+  place-items: center;
+  z-index: 1;
   border-radius: 50%;
   border: 0;
   background: var(--error);
   color: #fff;
   cursor: pointer;
   font-size: 14px;
+  box-shadow: 0 2px 6px #0003;
 }
 .preview.main img {
   border: 3px solid var(--gold);
